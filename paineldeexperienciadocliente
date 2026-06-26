@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W1 - Central de Experiência do Cliente</title>
+    <style>
+        :root {
+            --bg: #071316;
+            --bg-soft: #0b2024;
+            --surface: #0f292e;
+            --surface-2: #12343a;
+            --line: rgba(95, 222, 212, 0.18);
+            --line-strong: rgba(95, 222, 212, 0.34);
+            --text: #f2fbfb;
+            --muted: #9db3b5;
+            --muted-2: #6f8588;
+            --brand: #5fded4;
+            --brand-2: #3fb5ac;
+            --danger: #e85d5d;
+            --warning: #f2aa4c;
+            --success: #58c983;
+            --shadow: 0 22px 70px rgba(0, 0, 0, 0.34);
+            --radius: 8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(180deg, rgba(95, 222, 212, 0.06), transparent 320px), linear-gradient(135deg, var(--bg) 0%, #092229 48%, #071316 100%);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            line-height: 1.5;
+        }
+        button, input, select { font: inherit; }
+        button {
+            border: 1px solid var(--line-strong);
+            border-radius: 6px;
+            background: rgba(95, 222, 212, 0.12);
+            color: var(--brand);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 0.64rem 0.95rem;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+        button:hover { background: rgba(95, 222, 212, 0.2); border-color: var(--brand); color: #ffffff; transform: translateY(-1px); }
+        header {
+            align-items: center;
+            background: rgba(7, 19, 22, 0.9);
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            gap: 2rem;
+            justify-content: space-between;
+            padding: 1.45rem clamp(1rem, 3vw, 2.5rem);
+        }
+        .header-left { align-items: center; display: flex; gap: 1rem; min-width: 0; }
+        .logo-box {
+            align-items: center;
+            background: linear-gradient(135deg, var(--brand), var(--brand-2));
+            border-radius: var(--radius);
+            box-shadow: 0 14px 34px rgba(95, 222, 212, 0.24);
+            color: #061315;
+            display: flex;
+            flex: 0 0 auto;
+            font-size: 28px;
+            font-weight: 900;
+            height: 64px;
+            justify-content: center;
+            width: 64px;
+        }
+        .header-text h1 { color: #ffffff; font-size: clamp(26px, 3vw, 40px); font-weight: 800; line-height: 1.05; }
+        .header-text p { color: var(--brand); font-size: 13px; font-weight: 600; margin-top: 0.35rem; }
+        .header-right { align-items: flex-end; display: flex; flex-direction: column; gap: 0.3rem; text-align: right; white-space: nowrap; }
+        .header-rating { color: var(--brand); font-size: 14px; }
+        .header-info-item { color: var(--muted); font-size: 12px; }
+        .header-info-item strong { color: var(--brand); }
+        .tabs {
+            background: rgba(9, 31, 36, 0.84);
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            gap: 0.35rem;
+            overflow-x: auto;
+            padding: 0.75rem clamp(1rem, 3vw, 2.5rem);
+        }
+        .tab-button { background: transparent; border: 0; border-radius: 6px; color: var(--muted); flex: 0 0 auto; font-size: 13px; padding: 0.8rem 1rem; position: relative; }
+        .tab-button.active { background: rgba(95, 222, 212, 0.12); color: #ffffff; }
+        .tab-button.active::after { background: var(--brand); border-radius: 999px; bottom: 0.25rem; content: ""; height: 2px; left: 0.85rem; position: absolute; right: 0.85rem; }
+        .container { margin: 0 auto; max-width: 1520px; min-height: calc(100vh - 180px); padding: clamp(1.25rem, 3vw, 2.5rem); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .kpi-grid { display: grid; gap: 1rem; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 1.8rem; }
+        .kpi-card {
+            background: linear-gradient(180deg, rgba(22, 63, 69, 0.88), rgba(13, 36, 41, 0.96));
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            min-height: 154px;
+            overflow: hidden;
+            padding: 1.15rem;
+            position: relative;
+        }
+        .kpi-card::before { background: linear-gradient(90deg, var(--brand), transparent); content: ""; height: 3px; left: 0; position: absolute; right: 0; top: 0; }
+        .kpi-card.critical::before { background: linear-gradient(90deg, var(--danger), transparent); }
+        .kpi-label { color: var(--muted); font-size: 12px; font-weight: 700; margin-bottom: 0.8rem; }
+        .kpi-value { color: #ffffff; font-size: clamp(44px, 5vw, 68px); font-weight: 850; line-height: 0.95; margin-bottom: 0.65rem; }
+        .kpi-value.textual { font-size: clamp(18px, 2vw, 23px); line-height: 1.18; overflow-wrap: anywhere; }
+        .kpi-card.critical .kpi-value { color: #ff8383; }
+        .kpi-subtext { color: var(--muted); font-size: 12px; }
+        .section { margin-bottom: clamp(1.8rem, 4vw, 3.3rem); }
+        .section-title { align-items: center; color: #ffffff; display: flex; font-size: clamp(18px, 2vw, 24px); font-weight: 800; gap: 0.75rem; margin-bottom: 1rem; }
+        .section-title::before { background: linear-gradient(180deg, var(--brand), rgba(95, 222, 212, 0.2)); border-radius: 999px; content: ""; display: inline-block; height: 28px; width: 4px; }
+        .executive-summary { background: linear-gradient(135deg, rgba(95, 222, 212, 0.14), rgba(95, 222, 212, 0.04)), rgba(10, 32, 37, 0.96); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow); padding: clamp(1.2rem, 3vw, 1.8rem); }
+        .summary-lead { color: #dffafa; font-size: clamp(17px, 2vw, 22px); font-weight: 750; margin-bottom: 1.15rem; max-width: 980px; }
+        .summary-lead strong { color: var(--brand); }
+        .summary-metrics { border-top: 1px solid var(--line); display: grid; gap: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .summary-metric { border-right: 1px solid var(--line); padding: 1rem 1rem 0 0; }
+        .summary-metric:last-child { border-right: 0; }
+        .summary-label { color: var(--muted); font-size: 12px; font-weight: 700; margin-bottom: 0.2rem; }
+        .summary-value { color: #ffffff; font-size: 23px; font-weight: 850; line-height: 1.15; overflow-wrap: anywhere; }
+        .summary-value.critical { color: #ff8383; }
+        .summary-value.warning { color: var(--warning); }
+        .summary-value.success { color: var(--success); }
+        .ranking-container { display: grid; gap: 0.8rem; }
+        .ranking-item { align-items: center; background: rgba(15, 41, 46, 0.74); border: 1px solid var(--line); border-radius: var(--radius); display: grid; gap: 1rem; grid-template-columns: minmax(210px, 320px) minmax(0, 1fr); padding: 0.9rem; }
+        .ranking-titulo { color: #ffffff; font-size: 14px; font-weight: 750; }
+        .ranking-posicao { color: var(--muted-2); font-size: 12px; margin-top: 0.15rem; }
+        .ranking-bar-container { background: rgba(95, 222, 212, 0.07); border: 1px solid rgba(95, 222, 212, 0.12); border-radius: 999px; height: 34px; overflow: hidden; }
+        .ranking-bar { align-items: center; animation: growBar 0.85s ease both; background: linear-gradient(90deg, var(--brand), var(--brand-2)); border-radius: 999px; display: flex; height: 100%; justify-content: flex-end; min-width: 48px; padding-right: 0.8rem; transform-origin: left center; }
+        .ranking-bar.high { background: linear-gradient(90deg, var(--warning), #e18d2d); }
+        .ranking-bar.critical { background: linear-gradient(90deg, var(--danger), #c83f3f); }
+        .ranking-count { color: #061315; font-size: 13px; font-weight: 850; }
+        .ranking-bar.critical .ranking-count { color: #ffffff; }
+        @keyframes growBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        .causas-grid { display: grid; gap: 0.9rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .causa-card, .jornada-card, .escritorio-item, .voz-card, .risco-card, .plano-card { background: rgba(15, 41, 46, 0.82); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; }
+        .causa-card:hover, .jornada-card:hover, .escritorio-item:hover, .voz-card:hover, .risco-card:hover, .plano-card:hover { border-color: var(--line-strong); box-shadow: 0 16px 42px rgba(0, 0, 0, 0.24); transform: translateY(-2px); }
+        .causa-card { border-left: 3px solid var(--brand); min-height: 150px; padding: 1rem; }
+        .causa-numero { color: var(--brand); font-size: 13px; font-weight: 850; margin-bottom: 0.5rem; }
+        .causa-titulo { color: #ffffff; font-size: 14px; font-weight: 800; line-height: 1.25; margin-bottom: 0.5rem; }
+        .causa-descricao { color: var(--muted); font-size: 12px; line-height: 1.45; }
+        .jornada-grid { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .jornada-card { padding: 1.15rem; }
+        .jornada-card h4 { color: var(--brand); font-size: 13px; font-weight: 800; margin-bottom: 0.7rem; }
+        .jornada-numero { color: #ffffff; font-size: 44px; font-weight: 850; line-height: 1; margin-bottom: 0.6rem; }
+        .jornada-detalhe { color: var(--muted); font-size: 12px; }
+        .escritorio-controls { align-items: center; display: flex; justify-content: space-between; margin-bottom: 1rem; }
+        .bu-filter { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+        .bu-button { background: rgba(95, 222, 212, 0.08); color: var(--muted); padding: 0.5rem 0.8rem; }
+        .bu-button.active { background: rgba(95, 222, 212, 0.2); border-color: var(--brand); color: #ffffff; }
+        .escritorio-grid { display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); max-height: 520px; overflow: auto; padding-right: 0.2rem; }
+        .escritorio-item { padding: 1rem; }
+        .escritorio-topline { align-items: center; display: flex; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
+        .escritorio-rank, .escritorio-bu { color: var(--brand); font-size: 11px; font-weight: 850; }
+        .escritorio-bu { color: var(--muted); }
+        .escritorio-nome { color: #ffffff; font-size: 14px; font-weight: 800; margin-bottom: 0.85rem; }
+        .escritorio-stats { color: var(--muted); display: grid; gap: 0.35rem; font-size: 12px; }
+        .escritorio-stats strong { color: var(--brand); }
+        .mini-bar { background: rgba(255, 255, 255, 0.08); border-radius: 999px; height: 5px; margin-top: 0.85rem; overflow: hidden; }
+        .mini-bar span { background: linear-gradient(90deg, var(--brand), var(--warning)); display: block; height: 100%; }
+        .voz-grid { display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+        .voz-card { border-left: 3px solid var(--brand); display: flex; flex-direction: column; gap: 1rem; min-height: 190px; padding: 1rem; }
+        .voz-texto { color: #dce9ea; font-size: 13px; line-height: 1.55; }
+        .voz-footer { align-items: flex-end; display: flex; gap: 0.8rem; justify-content: space-between; margin-top: auto; }
+        .voz-nome { color: #ffffff; font-size: 13px; font-weight: 800; }
+        .voz-escritorio { color: var(--muted); font-size: 11px; }
+        .voz-criticidade, .criticidade-badge, .status-badge, .plano-status { border-radius: 999px; display: inline-block; font-size: 11px; font-weight: 850; padding: 0.25rem 0.55rem; white-space: nowrap; }
+        .voz-crit-critical, .crit-critical { background: rgba(232, 93, 93, 0.16); border: 1px solid rgba(232, 93, 93, 0.36); color: #ff8989; }
+        .voz-crit-high, .crit-high { background: rgba(242, 170, 76, 0.16); border: 1px solid rgba(242, 170, 76, 0.34); color: var(--warning); }
+        .voz-crit-neutro, .crit-medium { background: rgba(95, 222, 212, 0.13); border: 1px solid rgba(95, 222, 212, 0.28); color: var(--brand); }
+        .risco-grid { display: grid; gap: 1rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .risco-card { border-left: 3px solid var(--brand); padding: 1rem; }
+        .risco-card.operacional { border-left-color: var(--warning); }
+        .risco-card.financeiro, .risco-card.juridico { border-left-color: var(--danger); }
+        .risco-card.reputacional { border-left-color: #ff8c8c; }
+        .risco-tipo { color: var(--brand); font-size: 12px; font-weight: 850; margin-bottom: 0.7rem; text-transform: capitalize; }
+        .risco-descricao { color: var(--muted); font-size: 13px; min-height: 52px; }
+        .risco-contador { color: #ffffff; font-size: 36px; font-weight: 850; line-height: 1; margin-top: 1rem; }
+        .plano-board { display: grid; gap: 1rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .plano-column { min-width: 0; }
+        .plano-tipo { align-items: center; color: var(--brand); display: flex; font-size: 13px; font-weight: 850; gap: 0.5rem; margin-bottom: 0.75rem; }
+        .plano-tipo::before { background: var(--brand); border-radius: 999px; content: ""; height: 8px; width: 8px; }
+        .plano-card { min-height: 210px; padding: 1rem; }
+        .plano-acao-desc { color: #ffffff; font-size: 14px; font-weight: 850; line-height: 1.35; margin-bottom: 0.8rem; }
+        .plano-meta { color: var(--muted); font-size: 12px; margin-bottom: 0.9rem; }
+        .plano-fields { border-top: 1px solid var(--line); display: grid; gap: 0.5rem; padding-top: 0.8rem; }
+        .plano-field { color: var(--muted); font-size: 12px; }
+        .plano-field strong { color: #ffffff; }
+        .plano-status { background: rgba(95, 222, 212, 0.14); border: 1px solid rgba(95, 222, 212, 0.28); color: var(--brand); margin-top: 0.2rem; }
+        .operacional-header { margin-bottom: 1.4rem; }
+        .operacional-header h2 { color: #ffffff; font-size: 26px; font-weight: 850; }
+        .controls { align-items: end; display: flex; flex-wrap: wrap; gap: 0.9rem; margin-bottom: 1.25rem; }
+        .filter-group { display: grid; gap: 0.35rem; }
+        .filter-group label { color: var(--muted); font-size: 12px; font-weight: 750; }
+        select, input { background: rgba(15, 41, 46, 0.92); border: 1px solid var(--line-strong); border-radius: 6px; color: #ffffff; cursor: pointer; font-size: 13px; min-height: 38px; padding: 0.55rem 0.7rem; }
+        select:focus, input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(95, 222, 212, 0.14); outline: none; }
+        .table-wrapper { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 1rem; overflow-x: auto; }
+        table { background: rgba(15, 41, 46, 0.72); border-collapse: collapse; min-width: 1040px; width: 100%; }
+        thead { background: rgba(7, 19, 22, 0.84); border-bottom: 1px solid var(--line-strong); }
+        th { color: var(--brand); font-size: 12px; font-weight: 850; padding: 0.85rem; text-align: left; }
+        td { border-bottom: 1px solid rgba(95, 222, 212, 0.1); color: #e8f4f4; font-size: 13px; padding: 0.85rem; vertical-align: top; }
+        tr:last-child td { border-bottom: 0; }
+        tr:hover { background: rgba(95, 222, 212, 0.06); }
+        .status-aberto { background: rgba(242, 170, 76, 0.14); border: 1px solid rgba(242, 170, 76, 0.34); color: var(--warning); }
+        .status-progresso { background: rgba(95, 222, 212, 0.14); border: 1px solid rgba(95, 222, 212, 0.3); color: var(--brand); }
+        .status-fechado { background: rgba(88, 201, 131, 0.14); border: 1px solid rgba(88, 201, 131, 0.34); color: var(--success); }
+        .edit-input { max-width: 220px; min-width: 120px; width: 100%; }
+        .footer { align-items: center; background: rgba(15, 41, 46, 0.72); border: 1px solid var(--line); border-radius: var(--radius); color: var(--muted); display: flex; font-size: 12px; justify-content: space-between; gap: 1rem; padding: 0.9rem 1rem; }
+        .footer strong { color: var(--brand); }
+        .toast { animation: slideIn 0.25s ease-out; background: var(--success); border-radius: 6px; bottom: 1.5rem; color: #061315; font-size: 13px; font-weight: 800; padding: 0.9rem 1rem; position: fixed; right: 1.5rem; z-index: 100; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+        @media (max-width: 1180px) {
+            .kpi-grid, .causas-grid, .risco-grid, .plano-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .summary-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .summary-metric { border-right: 0; }
+        }
+        @media (max-width: 760px) {
+            header { align-items: flex-start; flex-direction: column; }
+            .header-right { align-items: flex-start; text-align: left; }
+            .kpi-grid, .causas-grid, .jornada-grid, .risco-grid, .plano-board, .summary-metrics { grid-template-columns: 1fr; }
+            .ranking-item { grid-template-columns: 1fr; }
+            .controls { align-items: stretch; flex-direction: column; }
+            .footer { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <div class="logo-box">W1</div>
+            <div class="header-text">
+                <h1>Central de Experiência do Cliente</h1>
+                <p>Painel executivo de Customer Experience | W1 Inc.</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="header-rating">★★★★★</div>
+            <div class="header-info-item"><strong>Período:</strong> Junho 2026</div>
+            <div class="header-info-item" id="lastUpdate">Atualizado agora</div>
+        </div>
+    </header>
+    <nav class="tabs" aria-label="Navegação principal">
+        <button class="tab-button active" onclick="abrirAba('estrategica', this)">Visão Estratégica</button>
+        <button class="tab-button" onclick="abrirAba('operacional', this)">Gestão de Casos</button>
+        <button class="tab-button" onclick="abrirAba('cancelamento', this)">Motivos de Cancelamento</button>
+    </nav>
+    <main class="container">
+        <section id="estrategica" class="tab-content active">
+            <div class="kpi-grid">
+                <article class="kpi-card"><div class="kpi-label">Total de casos</div><div class="kpi-value" id="kpi-total">0</div><div class="kpi-subtext">Detratores + neutros em análise</div></article>
+                <article class="kpi-card critical"><div class="kpi-label">Casos críticos</div><div class="kpi-value" id="kpi-criticos">0</div><div class="kpi-subtext" id="kpi-criticos-pct">0%</div></article>
+                <article class="kpi-card"><div class="kpi-label">Alto risco</div><div class="kpi-value" id="kpi-alto">0</div><div class="kpi-subtext" id="kpi-alto-pct">0%</div></article>
+                <article class="kpi-card"><div class="kpi-label">Casos resolvidos</div><div class="kpi-value" id="kpi-resolvidos">0</div><div class="kpi-subtext" id="kpi-resolvidos-pct">0%</div></article>
+            </div>
+            <div class="section"><h2 class="section-title">Situação Geral da Carteira</h2><div class="executive-summary" id="situacao-geral"></div></div>
+            <div class="section"><h2 class="section-title">Principais Problemas</h2><div class="ranking-container" id="problemas-container"></div></div>
+            <div class="section"><h2 class="section-title">Causas Raiz</h2><div class="causas-grid" id="causas-container"></div></div>
+            <div class="section"><h2 class="section-title">Impacto por Etapa</h2><div class="jornada-grid" id="jornada-container"></div></div>
+            <div class="section"><h2 class="section-title">Impacto por Escritório</h2><div class="escritorio-controls"><div class="bu-filter" id="bu-filter"></div></div><div class="escritorio-grid" id="escritorio-container"></div></div>
+            <div class="section"><h2 class="section-title">Voz do Cliente</h2><div class="voz-grid" id="voz-container"></div></div>
+            <div class="section"><h2 class="section-title">Classificação de Riscos</h2><div class="risco-grid" id="risco-container"></div></div>
+            <div class="section"><h2 class="section-title">Plano de Ação</h2><div id="plano-container"></div></div>
+        </section>
+        <section id="operacional" class="tab-content">
+            <div class="operacional-header"><h2>Gestão Operacional de Casos</h2></div>
+            <div class="controls">
+                <div class="filter-group"><label for="filterEtapa">Etapa</label><select id="filterEtapa" onchange="filtrarTabela()"><option value="">Todas</option><option value="Onboarding">Onboarding</option><option value="CSAT 30 dias">CSAT 30 dias</option><option value="NPS 90 dias">NPS 90 dias</option></select></div>
+                <div class="filter-group"><label for="filterCriticidade">Criticidade</label><select id="filterCriticidade" onchange="filtrarTabela()"><option value="">Todas</option><option value="Crítico">Crítico</option><option value="Alto">Alto</option><option value="Médio">Médio</option><option value="Neutro">Neutro</option></select></div>
+                <div class="filter-group"><label for="filterStatus">Status</label><select id="filterStatus" onchange="filtrarTabela()"><option value="">Todos</option><option value="Aberto">Aberto</option><option value="Em Progresso">Em Progresso</option><option value="Fechado">Fechado</option></select></div>
+                <button onclick="exportarCSV()">Exportar CSV</button><button onclick="limparFiltros()">Limpar</button>
+            </div>
+            <div class="table-wrapper"><table><thead><tr><th>Cliente | Escritório</th><th>Pesquisa</th><th>Criticidade</th><th>Status</th><th>Atendente</th><th>Saúde</th><th>Próximo passo</th><th>Data prometida</th></tr></thead><tbody id="operacional-tbody"></tbody></table></div>
+            <div class="footer"><div><strong id="total-registros">0</strong> registros | <strong id="abertos-count">0</strong> abertos | <strong id="progresso-count">0</strong> em progresso | <strong id="fechados-count">0</strong> fechados</div><div>Última atualização: <span id="lastUpdate2">agora</span></div></div>
+        </section>
+        <section id="cancelamento" class="tab-content">
+            <div class="operacional-header"><h2>Motivos de Cancelamento</h2></div>
+            <div class="kpi-grid">
+                <article class="kpi-card"><div class="kpi-label">Total de cancelamentos</div><div class="kpi-value" id="canc-kpi-total">0</div><div class="kpi-subtext">Registros de FUP de cancelamento</div></article>
+                <article class="kpi-card critical"><div class="kpi-label">Motivo mais recorrente</div><div class="kpi-value textual" id="canc-kpi-top-motivo">-</div><div class="kpi-subtext" id="canc-kpi-top-motivo-pct">-</div></article>
+                <article class="kpi-card"><div class="kpi-label">Saúde média na saída</div><div class="kpi-value" id="canc-kpi-saude">0</div><div class="kpi-subtext">Pontuação média no momento do cancelamento</div></article>
+                <article class="kpi-card"><div class="kpi-label">Avaliação predominante</div><div class="kpi-value textual" id="canc-kpi-avaliacao">-</div><div class="kpi-subtext" id="canc-kpi-avaliacao-pct">-</div></article>
+            </div>
+            <div class="section"><h2 class="section-title">Ranking de Motivos de Cancelamento</h2><div class="ranking-container" id="canc-motivos-container"></div></div>
+            <div class="section"><h2 class="section-title">Avaliação da Jornada na Saída</h2><div class="jornada-grid" id="canc-avaliacao-container"></div></div>
+            <div class="section"><h2 class="section-title">Cancelamentos por Escritório</h2><div class="escritorio-grid" id="canc-escritorio-container"></div></div>
+            <div class="section"><h2 class="section-title">Voz do Cliente</h2><div class="voz-grid" id="canc-voz-container"></div></div>
+        </section>
+    </main>
+    <script>
+        const dados = [
+            { nome: "VALE DA SERRA - INDUSTRIA, COMERCIO E EXPORTACAO LTDA", pesquisa: "Detrator 3.2 NPS", escritorio: "W1 Business", criticidade: "Alto", status: "Aberto", saude: 95, atendente: "Pedro Rocha", notas: "Enviado e-mail, mensagem de whatsapp, sem retorno" },
+            { nome: "Maristela Sacchi Facholi", pesquisa: "Detrator 90 dias", etapa: "NPS 90 dias", escritorio: "W1 Vila da Serra", criticidade: "Alto", status: "Atribuído", saude: 50, atendente: "Carolina Bento" },
+            { nome: "Igor Caluzi Marcondes", pesquisa: "Neutro 90 dias", etapa: "NPS 90 dias", escritorio: "W1 Campinas", criticidade: "Neutro", status: "Fechado", saude: 93, atendente: "Carolina Bento" },
+            { nome: "Edilaine Santos", pesquisa: "Neutro CSAT 30 dias", etapa: "CSAT 30 dias", escritorio: "W1 Faria Lima", criticidade: "Neutro", status: "Fechado", saude: 75, atendente: "Carolina Bento" },
+            { nome: "Francesco Tripodi Neto", pesquisa: "Detrator Onboarding", etapa: "Onboarding", escritorio: "W1 SP 1", criticidade: "Médio", status: "Atribuído", saude: 60, atendente: "Carolina Bento" },
+            { nome: "Camila Pinheiro de Campos Mingione", pesquisa: "Detrator 90 dias", etapa: "NPS 90 dias", escritorio: "W1 SP 1", criticidade: "Crítico", status: "Fechado", saude: 0, atendente: "Carolina Bento", notas: "Migrado para WhatsApp" },
+            { nome: "Débora Sayuri Niki Caires", pesquisa: "Detrator CSAT 30 dias", etapa: "CSAT 30 dias", escritorio: "W1 Jundiaí", criticidade: "Crítico", status: "Fechado", saude: 50, atendente: "Carolina Bento", notas: "Contato WhatsApp" },
+            { nome: "Tiago do Nascimento Pereira", pesquisa: "Detrator CSAT 30 dias", etapa: "CSAT 30 dias", escritorio: "W1 São José do Rio Preto", criticidade: "Crítico", status: "Fechado", saude: 17, atendente: "Carolina Bento", notas: "Encaminhado ao time de tech" },
+            { nome: "Jean Rudnik", pesquisa: "Detrator 90 dias", etapa: "NPS 90 dias", escritorio: "W1 Curitiba", criticidade: "Crítico", status: "Atribuído", saude: 0, atendente: "Carolina Bento" },
+            { nome: "Tamara de Araujo Barreto", pesquisa: "Detrator 90 dias", etapa: "NPS 90 dias", escritorio: "W1 Jundiaí", criticidade: "Crítico", status: "Atribuído", saude: 10, atendente: "Carolina Bento" },
+            { nome: "Barbara Gabriela Goncalves Borba", pesquisa: "Detrator 90 dias", etapa: "NPS 90 dias", escritorio: "W1 Vila da Serra", criticidade: "Médio", status: "Fechado", saude: 40, atendente: "Carolina Bento" },
+            { nome: "Flavia", pesquisa: "Detrator CSAT 30 dias", etapa: "CSAT 30 dias", escritorio: "W1 Atlas Barigui", criticidade: "Crítico", status: "Fechado", saude: 13, atendente: "Carolina Bento", notas: "Contato WhatsApp" },
+            { nome: "Arthur Vaz Pereira", pesquisa: "Detrator 90 dias", etapa: "NPS 90 dias", escritorio: "W1 Campinas", criticidade: "Crítico", status: "Atribuído", saude: 0, atendente: "Carolina Bento" },
+            { nome: "José Cordeiro da Costa Junior", pesquisa: "Detrator CSAT 30 dias", etapa: "CSAT 30 dias", escritorio: "W1 Campinas", criticidade: "Crítico", status: "Atribuído", saude: 0, atendente: "Carolina Bento", notas: "Menção de golpe" },
+            { nome: "Carol Tameirão", pesquisa: "Detrator Onboarding", etapa: "Onboarding", escritorio: "W1 Vila da Serra", criticidade: "Alto", status: "Atribuído", saude: 25, atendente: "Carolina Bento" },
+            { nome: "Maria Vitória Soares Silva", pesquisa: "Detrator CSAT 30 dias", etapa: "CSAT 30 dias", escritorio: "W1 Ribeirão Preto", criticidade: "Crítico", status: "Atribuído", saude: 13, atendente: "Carolina Bento" },
+            { nome: "LUIGE BICIATI ALVIM", pesquisa: "Detrator CSAT 30 dias", etapa: "CSAT 30 dias", escritorio: "W1 Fortaleza", criticidade: "Alto", status: "Atribuído", saude: 33, atendente: "Carolina Bento", notas: "Muito teórico, pouco prático" },
+            { nome: "Stefano Tadeu Vinhal Passos", pesquisa: "Detrator CSAT 30 dias", etapa: "CSAT 30 dias", escritorio: "W1 Vila da Serra", criticidade: "Alto", status: "Atribuído", saude: 25, atendente: "Carolina Bento" },
+            { nome: "Fernando Romao de Azevedo", pesquisa: "Detrator 90 dias", etapa: "NPS 90 dias", escritorio: "W1 Blumenau", criticidade: "Crítico", status: "Fechado", saude: 17, atendente: "Pedro Rocha" },
+            { nome: "Jessyka Sampaio Palheta Mitraud", pesquisa: "Detrator Onboarding", etapa: "Onboarding", escritorio: "W1 Curitiba", criticidade: "Médio", status: "Atribuído", saude: 80, atendente: "Carolina Bento" },
+            { nome: "Thomaz Garros Freitas", pesquisa: "Detrator Onboarding", etapa: "Onboarding", escritorio: "W1 Campinas", criticidade: "Alto", status: "Fechado", saude: 40, atendente: "Carolina Bento", notas: "Contato WhatsApp" },
+            { nome: "Renato Galvão Tavares", pesquisa: "Neutro CSAT 30 dias", etapa: "CSAT 30 dias", escritorio: "W1 Faria Lima", criticidade: "Neutro", status: "Atribuído", saude: 50, atendente: "Carolina Bento" },
+            { nome: "Alcemar Gonçalves Dias", pesquisa: "Neutro Onboarding", etapa: "Onboarding", escritorio: "W1 Cacoal", criticidade: "Neutro", status: "Atribuído", saude: 90, atendente: "Carolina Bento" },
+            { nome: "Felipe Andrade Alves", pesquisa: "Neutro Onboarding", etapa: "Onboarding", escritorio: "W1 Campinas", criticidade: "Neutro", status: "Atribuído", saude: 70, atendente: "Carolina Bento" }
+        ];
+        const opcoesProximoPasso = ["", "Aguardando retorno do cliente", "Contato via WhatsApp agendado", "Contato telefônico agendado", "Follow-up de satisfação", "Reagendar consultoria", "Validar processo de reembolso", "Encaminhar para jurídico", "Encaminhar para tech/produto", "Escalar para liderança", "Revisão de onboarding", "Caso resolvido - sem ação adicional"];
+        let dadosEditados = {};
+        const cancelamentoDados = [
+            { nome: "Nicoly Vitoria de Souza Coelho", escritorio: "W1 Campinas", motivo: "bp_out", avaliacao: "Muito insatisfeito", comentario: "", saude: 35 },
+            { nome: "Victor Brito", escritorio: "W1 Vila da Serra", motivo: "other", avaliacao: "Insatisfeito", comentario: "Não atingiu minhas expectativas; preferiu não comentar mais detalhes.", saude: 63 },
+            { nome: "Jamile Catarina Ferreira Koga", escritorio: "W1 Campinas", motivo: "other", avaliacao: "Muito insatisfeito", comentario: "Experiência inicial frustrante.", saude: 0 },
+            { nome: "Roberta Fontenelle de Araujo Snoeck", escritorio: "W1 Vila da Serra", motivo: "no_meeting_availability", avaliacao: "Indiferente", comentario: "Não atingiu minhas expectativas; sem outros pontos a acrescentar.", saude: 50 },
+            { nome: "Danilo Costa Noronha Da Silva", escritorio: "W1 Salvador", motivo: "cost_reduction", avaliacao: "Indiferente", comentario: "Não atingiu minhas expectativas.", saude: 50 },
+            { nome: "Fabricio Granado de Almeida", escritorio: "W1 Cacoal", motivo: "work_completed", avaliacao: "Insatisfeito", comentario: "Não atingiu minhas expectativas.", saude: 25 },
+            { nome: "Mirian Judith Orue Pinasso", escritorio: "W1 Campinas", motivo: "other", avaliacao: "Indiferente", comentario: "", saude: 50 },
+            { nome: "Douglas Oliveira Rosa", escritorio: "W1 SP 1", motivo: "dissatisfaction", avaliacao: "Insatisfeito", comentario: "Sentiu que o processo começou errado: na primeira reunião já foi pedida indicação de 10 amigos antes de saber se o serviço era bom. Pagou por um acompanhamento que não chegou a usar. Amigos indicados que começaram depois já tinham mais reuniões do que ele. Sentiu que não teve a mesma atenção que outros clientes e não percebeu mudanças positivas em suas finanças.", saude: 13 },
+            { nome: "João Victor Ferreira da Costa", escritorio: "W1 Atlas Barigui", motivo: "downgrade", avaliacao: "Insatisfeito", comentario: "", saude: 25 },
+            { nome: "Érico Vinícius de Oliveira Martins", escritorio: "W1 Brasília", motivo: "other", avaliacao: "Indiferente", comentario: "Redução de custo: continuará usando o App, mas terá que abrir mão da consultoria.", saude: 38 },
+            { nome: "Ana Barbara Brito da Silva Souza", escritorio: "W1 Niterói", motivo: "other", avaliacao: "Indiferente", comentario: "Relatou não ter obtido muita atenção ou suporte desde a contratação — motivo principal da decisão de encerrar o relacionamento.", saude: 25 },
+            { nome: "Sergio Murilo Marsola", escritorio: "W1 Campinas", motivo: "other", avaliacao: "Muito insatisfeito", comentario: "Disse já ter explicado o motivo várias vezes em momentos anteriores.", saude: 0 },
+            { nome: "Amália Sousa Gomes", escritorio: "W1 Vila da Serra", motivo: "refund_process", avaliacao: "Insatisfeito", comentario: "Experiência inicial frustrante.", saude: 25 },
+            { nome: "Emileide Rodrigues Coimbra", escritorio: "W1 Faria Lima", motivo: "work_completed", avaliacao: "Insatisfeito", comentario: "Sugeriu não criar no cliente expectativas que não podem ser cumpridas.", saude: 13 },
+            { nome: "Diego Carvalho Martinez", escritorio: "W1 Faria Lima", motivo: "other", avaliacao: "Indiferente", comentario: "Sugeriu maior flexibilidade de agenda e horários, aceitação da não concordância sobre serviços oferecidos, e retorno efetivo sobre o score apresentado na reunião de convencimento.", saude: 50 },
+            { nome: "Fernando Romao de Azevedo", escritorio: "W1 Vila Olimpia", motivo: "bp_out", avaliacao: "Muito insatisfeito", comentario: "Esperava que tudo alinhado na reunião inicial fosse executado: reuniões prometidas, planejamentos e metas. Sentiu falta de alinhamento interno da equipe, precisando repetir os mesmos pontos várias vezes, e de um consultor mais ativo no acompanhamento das metas. A expectativa inicial foi positiva, mas a execução não correspondeu.", saude: 21 }
+        ];
+        const motivoLabels = { bp_out: "BP Out", other: "Outros motivos", no_meeting_availability: "Falta de disponibilidade p/ reuniões", cost_reduction: "Redução de custos", work_completed: "Trabalho concluído", dissatisfaction: "Insatisfação geral", downgrade: "Downgrade de plano", refund_process: "Processo de reembolso" };
+        const problemas = [{ nome: "Falta de acompanhamento do consultor", count: 8 }, { nome: "Expectativa de resultados rápidos", count: 6 }, { nome: "Percepção de pouca aplicabilidade", count: 5 }, { nome: "Problemas com integração de dados", count: 3 }, { nome: "Reembolso negado/pendente", count: 3 }];
+        const causas = [{ num: 1, titulo: "Desalinhamento de Expectativa", desc: "Clientes entram esperando resultados imediatos. Onboarding não coloca expectativas realistas." }, { num: 2, titulo: "Falta de Acompanhamento Proativo", desc: "Consultor não toma iniciativa de contato. Cliente só vê movimento quando cobra." }, { num: 3, titulo: "Entrega Teórica vs. Prática", desc: "Conteúdo muito conceitual, pouco orientado à execução imediata." }, { num: 4, titulo: "Problemas Técnicos", desc: "Integração de dados, acesso a extratos, bugs na plataforma criam barreira." }, { num: 5, titulo: "Processo de Reembolso Obscuro", desc: "Clientes não recebem resposta clara sobre cancelamento/reembolso." }];
+        const verbatims = [{ nome: "José Cordeiro", esc: "W1 Campinas", crit: "Crítico", txt: "Profissionais amadores. Cai num verdadeiro golpe. Me venderam a assessoria por 12 mil reais" }, { nome: "Débora Sayuri", esc: "W1 Jundiaí", crit: "Crítico", txt: "NAO TIVE ESTRATEGIAS TRAÇADAS, NAO TIVE CONTATO DO CONSULTOR. NAO ME DERAM O REEMBOLSO" }, { nome: "Maria Vitória", esc: "W1 Ribeirão Preto", crit: "Crítico", txt: "Ainda não trouxe resultados. Não me sinto seguro quanto aos resultados futuros" }, { nome: "Luige Biciati", esc: "W1 Fortaleza", crit: "Alto", txt: "Consultoria aborda de forma muito teórica e pouco prática. Não vejo aplicabilidade real" }, { nome: "Tiago Pereira", esc: "W1 São José do Rio Preto", crit: "Crítico", txt: "Acesso aos extratos não funciona. Sistema não teve integração com minhas contas" }];
+        const riscos = [{ tipo: "operacional", desc: "Problemas técnicos (integração, plataforma)", count: 4 }, { tipo: "financeiro", desc: "Reembolsos negados/cancelamentos", count: 6 }, { tipo: "reputacional", desc: "Insatisfação pública, menção em redes", count: 8 }, { tipo: "juridico", desc: "Menção de \"golpe\", potencial processo", count: 2 }];
+        const plano = [{ desc: "Contato com 5 casos críticos jurídicos/financeiros", meta: "Validar status e oferecer resolução", responsavel: "CX + Jurídico", prazo: "Até 7 dias", status: "Prioritário" }, { desc: "Diagnóstico de problemas técnicos", meta: "Tech team para integração e extratos", responsavel: "Tech/Produto", prazo: "Até 7 dias", status: "Em andamento" }, { desc: "Comunicação com liderança sobre reembolsos", meta: "Definir processo transparente", responsavel: "Liderança CX", prazo: "Até 7 dias", status: "A alinhar" }, { desc: "Revisão do Onboarding", meta: "Incluir expectativa realista + roadmap", responsavel: "CX/CS", prazo: "Até 7 dias", status: "Planejado" }];
+        function el(id) { return document.getElementById(id); }
+        function escapeHtml(value) { return String(value == null ? "" : value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;"); }
+        function contarPor(lista, campo) { return lista.reduce(function(acc, item) { var chave = typeof campo === "function" ? campo(item) : item[campo]; acc[chave] = (acc[chave] || 0) + 1; return acc; }, {}); }
+        function ordenarPorValor(mapa) { return Object.entries(mapa).sort(function(a, b) { return b[1] - a[1]; }); }
+        function abrirAba(abaId, botao) { document.querySelectorAll(".tab-content").forEach(function(x) { x.classList.remove("active"); }); document.querySelectorAll(".tab-button").forEach(function(x) { x.classList.remove("active"); }); el(abaId).classList.add("active"); botao.classList.add("active"); if (abaId === "estrategica") construirEstrategica(); else if (abaId === "operacional") construirOperacional(); else if (abaId === "cancelamento") construirCancelamento(); }
+        function calcularIndicadores() { var total = dados.length; var criticos = dados.filter(function(d) { return d.criticidade === "Crítico"; }).length; var altos = dados.filter(function(d) { return d.criticidade === "Alto"; }).length; var resolvidos = dados.filter(function(d) { return d.status === "Fechado"; }).length; var andamento = dados.filter(function(d) { return d.status !== "Fechado"; }).length; return { total: total, criticos: criticos, altos: altos, resolvidos: resolvidos, andamento: andamento }; }
+        function renderizarIndicadores(ind) { el("kpi-total").textContent = ind.total; el("kpi-criticos").textContent = ind.criticos; el("kpi-criticos-pct").textContent = Math.round(ind.criticos / ind.total * 100) + "% requer ação imediata"; el("kpi-alto").textContent = ind.altos; el("kpi-alto-pct").textContent = Math.round(ind.altos / ind.total * 100) + "% em monitoramento"; el("kpi-resolvidos").textContent = ind.resolvidos; el("kpi-resolvidos-pct").textContent = Math.round(ind.resolvidos / ind.total * 100) + "% encerrados"; }
+        function identificarBU(escritorio) { if (["W1 Campinas", "W1 Jundiaí", "W1 Ribeirão Preto", "W1 São José do Rio Preto"].includes(escritorio)) return "Interior SP"; if (["W1 Faria Lima", "W1 SP 1", "W1 Vila Olimpia", "W1 Niterói"].includes(escritorio)) return "Sudeste"; if (["W1 Curitiba", "W1 Atlas Barigui", "W1 Blumenau"].includes(escritorio)) return "Sul"; if (["W1 Fortaleza", "W1 Salvador"].includes(escritorio)) return "Nordeste"; if (["W1 Vila da Serra"].includes(escritorio)) return "Minas Gerais"; if (["W1 Brasília", "W1 Cacoal"].includes(escritorio)) return "Centro-Oeste/Norte"; return "Corporativo"; }
+        function agruparEscritorios() { var escritorios = {}; dados.forEach(function(d) { if (!escritorios[d.escritorio]) escritorios[d.escritorio] = { total: 0, criticos: 0, resolvidos: 0, bu: identificarBU(d.escritorio) }; escritorios[d.escritorio].total++; if (d.criticidade === "Crítico") escritorios[d.escritorio].criticos++; if (d.status === "Fechado") escritorios[d.escritorio].resolvidos++; }); return Object.entries(escritorios).sort(function(a, b) { return b[1].total - a[1].total; }); }
+        function renderizarSituacaoGeral(ind, escritoriosOrdenados) { var topEscritorio = escritoriosOrdenados[0]; var principalCausa = problemas[0].nome; var pctCriticos = Math.round(ind.criticos / ind.total * 100); el("situacao-geral").innerHTML = '<div class="summary-lead">A carteira concentra <strong>' + ind.criticos + ' casos críticos</strong> em ' + ind.total + ' registros analisados, com ' + pctCriticos + '% exigindo acompanhamento executivo imediato.</div><div class="summary-metrics"><div class="summary-metric"><div class="summary-label">Casos críticos</div><div class="summary-value critical">' + ind.criticos + '</div></div><div class="summary-metric"><div class="summary-label">Em andamento</div><div class="summary-value warning">' + ind.andamento + '</div></div><div class="summary-metric"><div class="summary-label">Resolvidos</div><div class="summary-value success">' + ind.resolvidos + '</div></div><div class="summary-metric"><div class="summary-label">Maior volume</div><div class="summary-value">' + escapeHtml(topEscritorio[0]) + '</div></div><div class="summary-metric"><div class="summary-label">Causa recorrente</div><div class="summary-value">' + escapeHtml(principalCausa) + '</div></div></div>'; }
+        function renderizarRanking(containerId, itens, rotulo) { var maxCount = Math.max.apply(null, itens.map(function(item) { return item.count; })); el(containerId).innerHTML = itens.map(function(item, index) { var percentual = Math.max(item.count / maxCount * 100, 14); var tipo = item.count >= 7 ? "critical" : item.count >= 5 ? "high" : ""; return '<div class="ranking-item"><div class="ranking-label"><div class="ranking-titulo">' + escapeHtml(item.nome) + '</div><div class="ranking-posicao">' + (index + 1) + 'º ' + rotulo + '</div></div><div class="ranking-bar-container"><div class="ranking-bar ' + tipo + '" style="width: ' + percentual + '%;"><span class="ranking-count">' + item.count + '</span></div></div></div>'; }).join(""); }
+        function renderizarCausas() { el("causas-container").innerHTML = causas.map(function(causa) { return '<article class="causa-card"><div class="causa-numero">Causa ' + causa.num + '</div><div class="causa-titulo">' + escapeHtml(causa.titulo) + '</div><div class="causa-descricao">' + escapeHtml(causa.desc) + '</div></article>'; }).join(""); }
+        function renderizarJornada() { var etapas = [{ nome: "Onboarding", detalhe: "Experiência inicial frustrante" }, { nome: "CSAT 30 dias", detalhe: "Pico de insatisfação" }, { nome: "NPS 90 dias", detalhe: "Falta de evolução percebida" }]; el("jornada-container").innerHTML = etapas.map(function(etapa) { var total = dados.filter(function(d) { return d.etapa === etapa.nome; }).length; var criticos = dados.filter(function(d) { return d.etapa === etapa.nome && d.criticidade === "Crítico"; }).length; return '<article class="jornada-card"><h4>' + escapeHtml(etapa.nome) + '</h4><div class="jornada-numero">' + total + '</div><div class="jornada-detalhe">' + criticos + ' críticos<br>' + escapeHtml(etapa.detalhe) + '</div></article>'; }).join(""); }
+        function renderizarFiltroBU(escritoriosOrdenados) { var container = el("bu-filter"); container.innerHTML = ""; function add(label, bu, active) { var b = document.createElement("button"); b.className = "bu-button" + (active ? " active" : ""); b.textContent = label; b.onclick = function() { filtrarBU(bu, b); }; container.appendChild(b); } add("Todas as BUs", "Todos", true); Array.from(new Set(escritoriosOrdenados.map(function(item) { return item[1].bu; }))).sort().forEach(function(bu) { add(bu, bu, false); }); }
+        function renderizarEscritorios(lista) { var max = Math.max.apply(null, lista.map(function(item) { return item[1].total; }).concat([1])); el("escritorio-container").innerHTML = lista.map(function(item, index) { var esc = item[0]; var stats = item[1]; return '<article class="escritorio-item"><div class="escritorio-topline"><span class="escritorio-rank">#' + (index + 1) + '</span><span class="escritorio-bu">' + escapeHtml(stats.bu) + '</span></div><div class="escritorio-nome">' + escapeHtml(esc) + '</div><div class="escritorio-stats"><span><strong>' + stats.total + '</strong> casos</span><span><strong>' + stats.criticos + '</strong> críticos</span><span><strong>' + stats.resolvidos + '</strong> resolvidos</span></div><div class="mini-bar"><span style="width: ' + (stats.total / max * 100) + '%"></span></div></article>'; }).join(""); }
+        function filtrarBU(bu, btnEl) { document.querySelectorAll("#bu-filter .bu-button").forEach(function(btn) { btn.classList.remove("active"); }); btnEl.classList.add("active"); var escritorios = agruparEscritorios(); renderizarEscritorios(bu === "Todos" ? escritorios : escritorios.filter(function(item) { return item[1].bu === bu; })); }
+        function renderizarVoz() { el("voz-container").innerHTML = verbatims.map(function(v) { var critClass = v.crit === "Crítico" ? "voz-crit-critical" : "voz-crit-high"; return '<article class="voz-card"><div class="voz-texto">"' + escapeHtml(v.txt) + '"</div><div class="voz-footer"><div><div class="voz-nome">' + escapeHtml(v.nome) + '</div><div class="voz-escritorio">' + escapeHtml(v.esc) + '</div></div><span class="voz-criticidade ' + critClass + '">' + escapeHtml(v.crit) + '</span></div></article>'; }).join(""); }
+        function renderizarRiscos() { el("risco-container").innerHTML = riscos.map(function(risk) { return '<article class="risco-card ' + escapeHtml(risk.tipo) + '"><div class="risco-tipo">' + escapeHtml(risk.tipo) + '</div><div class="risco-descricao">' + escapeHtml(risk.desc) + '</div><div class="risco-contador">' + risk.count + '</div></article>'; }).join(""); }
+        function renderizarPlanoAcao() { el("plano-container").innerHTML = '<div class="plano-board">' + plano.map(function(item, index) { return '<div class="plano-column"><div class="plano-tipo">Ação ' + (index + 1) + '</div><article class="plano-card"><div class="plano-acao-desc">' + escapeHtml(item.desc) + '</div><div class="plano-meta">' + escapeHtml(item.meta) + '</div><div class="plano-fields"><div class="plano-field">Responsável: <strong>' + escapeHtml(item.responsavel) + '</strong></div><div class="plano-field">Prazo: <strong>' + escapeHtml(item.prazo) + '</strong></div><div><span class="plano-status">' + escapeHtml(item.status) + '</span></div></div></article></div>'; }).join("") + '</div>'; }
+        function construirEstrategica() { var indicadores = calcularIndicadores(); var escritoriosOrdenados = agruparEscritorios(); renderizarIndicadores(indicadores); renderizarSituacaoGeral(indicadores, escritoriosOrdenados); renderizarRanking("problemas-container", problemas, "problema"); renderizarCausas(); renderizarJornada(); renderizarFiltroBU(escritoriosOrdenados); renderizarEscritorios(escritoriosOrdenados); renderizarVoz(); renderizarRiscos(); renderizarPlanoAcao(); atualizarTimestamp(); }
+        function construirOperacional() { renderizarTabela(); }
+        function renderizarTabela() { var tbody = el("operacional-tbody"); tbody.innerHTML = ""; var etapa = el("filterEtapa").value; var criticidade = el("filterCriticidade").value; var status = el("filterStatus").value; var filtrados = dados.filter(function(d) { if (etapa && d.etapa !== etapa) return false; if (criticidade && d.criticidade !== criticidade) return false; if (status && d.status !== status) return false; return true; }); filtrados.forEach(function(d, idx) { var dadosEditadosLinha = dadosEditados[idx] || {}; var row = document.createElement("tr"); var critClass = d.criticidade === "Crítico" ? "crit-critical" : d.criticidade === "Alto" ? "crit-high" : "crit-medium"; var statClass = d.status === "Fechado" ? "status-fechado" : d.status === "Em Progresso" ? "status-progresso" : "status-aberto"; var opcoesHtml = opcoesProximoPasso.map(function(op) { return '<option value="' + escapeHtml(op) + '" ' + (dadosEditadosLinha.proximo === op ? "selected" : "") + '>' + (op === "" ? "Selecione..." : escapeHtml(op)) + '</option>'; }).join(""); row.innerHTML = '<td><strong>' + escapeHtml(d.nome) + '</strong><br><span style="font-size: 11px; color: var(--muted);">' + escapeHtml(d.escritorio) + '</span></td><td>' + escapeHtml(d.pesquisa) + '</td><td><span class="criticidade-badge ' + critClass + '">' + escapeHtml(d.criticidade) + '</span></td><td><span class="status-badge ' + statClass + '">' + escapeHtml(d.status) + '</span></td><td>' + escapeHtml(d.atendente) + '</td><td><strong>' + d.saude + '</strong></td><td><select class="edit-input" onchange="salvarEdicao(' + idx + ', \'proximo\', this.value)">' + opcoesHtml + '</select></td><td><input type="date" class="edit-input" value="' + escapeHtml(dadosEditadosLinha.data || "") + '" onchange="salvarEdicao(' + idx + ', \'data\', this.value)"></td>'; tbody.appendChild(row); }); el("total-registros").textContent = filtrados.length; el("abertos-count").textContent = filtrados.filter(function(d) { return d.status === "Aberto"; }).length; el("progresso-count").textContent = filtrados.filter(function(d) { return d.status === "Em Progresso"; }).length; el("fechados-count").textContent = filtrados.filter(function(d) { return d.status === "Fechado"; }).length; }
+        function salvarEdicao(idx, campo, valor) { if (!dadosEditados[idx]) dadosEditados[idx] = {}; dadosEditados[idx][campo] = valor; showToast("Atualizado"); }
+        function filtrarTabela() { renderizarTabela(); }
+        function limparFiltros() { el("filterEtapa").value = ""; el("filterCriticidade").value = ""; el("filterStatus").value = ""; renderizarTabela(); }
+        function exportarCSV() { var etapa = el("filterEtapa").value; var criticidade = el("filterCriticidade").value; var status = el("filterStatus").value; var filtrados = dados.filter(function(d) { if (etapa && d.etapa !== etapa) return false; if (criticidade && d.criticidade !== criticidade) return false; if (status && d.status !== status) return false; return true; }); var csv = "Cliente,Escritório,Pesquisa,Criticidade,Status,Atendente,Próximo Passo,Data Prometida\n"; filtrados.forEach(function(d, idx) { var edit = dadosEditados[idx] || {}; csv += '"' + d.nome + '","' + d.escritorio + '","' + d.pesquisa + '","' + d.criticidade + '","' + d.status + '","' + d.atendente + '","' + (edit.proximo || "") + '","' + (edit.data || "") + '"\n'; }); var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" }); var url = URL.createObjectURL(blob); var a = document.createElement("a"); a.href = url; a.download = "detratores-cx-" + new Date().toISOString().split("T")[0] + ".csv"; a.click(); setTimeout(function() { URL.revokeObjectURL(url); }, 0); showToast("CSV exportado"); }
+        function construirCancelamento() { var total = cancelamentoDados.length; el("canc-kpi-total").textContent = total; var saudeMedia = Math.round(cancelamentoDados.reduce(function(s, d) { return s + d.saude; }, 0) / total); el("canc-kpi-saude").textContent = saudeMedia; var motivosOrdenados = ordenarPorValor(contarPor(cancelamentoDados, "motivo")); var topMotivoKey = motivosOrdenados[0][0]; var topMotivoCount = motivosOrdenados[0][1]; el("canc-kpi-top-motivo").textContent = motivoLabels[topMotivoKey] || topMotivoKey; el("canc-kpi-top-motivo-pct").textContent = topMotivoCount + " casos • " + Math.round(topMotivoCount / total * 100) + "%"; var avalOrdenadas = ordenarPorValor(contarPor(cancelamentoDados, "avaliacao")); var topAvalKey = avalOrdenadas[0][0]; var topAvalCount = avalOrdenadas[0][1]; el("canc-kpi-avaliacao").textContent = topAvalKey; el("canc-kpi-avaliacao-pct").textContent = topAvalCount + " casos • " + Math.round(topAvalCount / total * 100) + "%"; renderizarRanking("canc-motivos-container", motivosOrdenados.map(function(item) { return { nome: motivoLabels[item[0]] || item[0], count: item[1] }; }), "motivo"); var avaliacoes = ["Muito insatisfeito", "Insatisfeito", "Indiferente"]; el("canc-avaliacao-container").innerHTML = avaliacoes.map(function(av) { var count = cancelamentoDados.filter(function(d) { return d.avaliacao === av; }).length; var pct = Math.round(count / total * 100); return '<article class="jornada-card"><h4>' + escapeHtml(av) + '</h4><div class="jornada-numero">' + count + '</div><div class="jornada-detalhe">' + pct + '% dos cancelamentos analisados</div></article>'; }).join(""); var escCount = {}; cancelamentoDados.forEach(function(d) { if (!escCount[d.escritorio]) escCount[d.escritorio] = { total: 0, saudeSoma: 0, bu: identificarBU(d.escritorio) }; escCount[d.escritorio].total++; escCount[d.escritorio].saudeSoma += d.saude; }); var escOrdenados = Object.entries(escCount).sort(function(a, b) { return b[1].total - a[1].total; }); var max = Math.max.apply(null, escOrdenados.map(function(item) { return item[1].total; }).concat([1])); el("canc-escritorio-container").innerHTML = escOrdenados.map(function(item, index) { var esc = item[0]; var stats = item[1]; var saudeMediaEsc = Math.round(stats.saudeSoma / stats.total); return '<article class="escritorio-item"><div class="escritorio-topline"><span class="escritorio-rank">#' + (index + 1) + '</span><span class="escritorio-bu">' + escapeHtml(stats.bu) + '</span></div><div class="escritorio-nome">' + escapeHtml(esc) + '</div><div class="escritorio-stats"><span><strong>' + stats.total + '</strong> cancelamento(s)</span><span><strong>' + saudeMediaEsc + '</strong> saúde média</span></div><div class="mini-bar"><span style="width: ' + (stats.total / max * 100) + '%"></span></div></article>'; }).join(""); var comComentario = cancelamentoDados.filter(function(d) { return d.comentario && d.comentario.trim() !== ""; }); el("canc-voz-container").innerHTML = comComentario.map(function(d) { return '<article class="voz-card"><div class="voz-texto">"' + escapeHtml(d.comentario) + '"</div><div class="voz-footer"><div><div class="voz-nome">' + escapeHtml(d.nome) + '</div><div class="voz-escritorio">' + escapeHtml(d.escritorio) + '</div></div><span class="voz-criticidade voz-crit-neutro">' + escapeHtml(motivoLabels[d.motivo] || d.motivo) + '</span></div></article>'; }).join(""); }
+        function atualizarTimestamp() { var agora = new Date().toLocaleString("pt-BR", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }); el("lastUpdate").textContent = "Atualizado às " + agora; el("lastUpdate2").textContent = agora; }
+        function showToast(msg) { var toast = document.createElement("div"); toast.className = "toast"; toast.textContent = msg; document.body.appendChild(toast); setTimeout(function() { toast.remove(); }, 2000); }
+        construirEstrategica(); atualizarTimestamp();
+    </script>
+</body>
+</html>
